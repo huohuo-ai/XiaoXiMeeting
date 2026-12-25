@@ -1,0 +1,24 @@
+XiaoXi Meeting 3.0 | Offline speech recognition
+
+X-ASR-zh-en (480 ms, streaming, punctuation), Gilgamesh-J / X-ASR contributors.
+https://github.com/Gilgamesh-J/X-ASR
+Apache License 2.0, see licenseASR.txt
+Weights and tokenizer from the Sherpa-ONNX release (INT8).
+https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-x-asr-480ms-streaming-zipformer-transducer-zh-en-punct-int8-2026-06-05.tar.bz2
+SHA256 fa5f63d618e5a01526e275a358bb7772e403f84808a4769fba52cffd8160bf74
+encoder.int8.onnx and joiner.int8.onnx are included as encoder.onnx and joiner.onnx. No content changes.
+
+Sherpa-ONNX (1.13.5), k2-fsa contributors
+https://github.com/k2-fsa/sherpa-onnx
+https://www.nuget.org/packages/org.k2fsa.sherpa.onnx/1.13.5
+https://www.nuget.org/packages/org.k2fsa.sherpa.onnx.runtime.win-x64/1.13.5
+Apache License 2.0, see license.txt
+
+Microsoft ONNX Runtime 1.27.1, Microsoft Corporation
+https://github.com/microsoft/onnxruntime
+MIT, see mit.txt and notices.txt
+
+NAudio 1.10.0, Mark Heath and contributors
+https://www.nuget.org/packages/NAudio/1.10.0
+Microsoft Public License (Ms-PL), see NAudio-LICENSE.txt
+The unmodified .NET Framework library uses Windows Media Foundation for local decoding.

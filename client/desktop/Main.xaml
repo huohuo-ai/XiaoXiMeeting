@@ -1,0 +1,194 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="小西会议" Width="1140" Height="800" MinWidth="900" MinHeight="630" WindowStartupLocation="CenterScreen"
+ Background="#F5F7F8" FontFamily="Microsoft YaHei UI" FontSize="14" Foreground="#173433" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Foreground" Value="#274846"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Background" Value="#E6EEEF"/>
+   <Setter Property="Padding" Value="17,10"/><Setter Property="BorderThickness" Value="0"/><Setter Property="FontWeight" Value="Medium"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="B" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="8">
+     <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Opacity" Value=".80"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="B" Property="Opacity" Value=".60"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value=".43"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="#087C68"/><Setter Property="Foreground" Value="White"/></Style>
+  <Style x:Key="Nav" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Foreground" Value="#D8EBE8"/><Setter Property="Background" Value="Transparent"/><Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="Padding" Value="18,14"/><Setter Property="Margin" Value="0,3"/></Style>
+  <Style TargetType="TextBox">
+   <Setter Property="Foreground" Value="#183B39"/><Setter Property="BorderBrush" Value="#D9E3E4"/><Setter Property="Padding" Value="11,9"/>
+   <Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Background" Value="White"/><Setter Property="SelectionBrush" Value="#109A83"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
+    <Border x:Name="T" CornerRadius="7" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
+     <ScrollViewer x:Name="PART_ContentHost" Focusable="False"/>
+    </Border><ControlTemplate.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="T" Property="BorderBrush" Value="#159C85"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Multi" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="VerticalContentAlignment" Value="Top"/><Setter Property="AcceptsReturn" Value="True"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="VerticalScrollBarVisibility" Value="Auto"/><Setter Property="TextBlock.LineHeight" Value="26"/></Style>
+  <Style x:Key="Hint" TargetType="TextBlock"><Setter Property="Foreground" Value="#617979"/><Setter Property="FontSize" Value="13"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
+  <Style x:Key="Label" TargetType="TextBlock"><Setter Property="Margin" Value="0,0,0,8"/><Setter Property="FontWeight" Value="DemiBold"/></Style>
+  <Style x:Key="Title" TargetType="TextBlock"><Setter Property="FontSize" Value="27"/><Setter Property="FontWeight" Value="Bold"/></Style>
+  <Style x:Key="Card" TargetType="Border"><Setter Property="Background" Value="White"/><Setter Property="CornerRadius" Value="15"/><Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="#DFE9E9"/><Setter Property="Padding" Value="24"/></Style>
+  <Style TargetType="CheckBox"><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Foreground" Value="#35514F"/></Style>
+  <Style TargetType="ComboBox"><Setter Property="Padding" Value="9,7"/><Setter Property="Height" Value="35"/></Style>
+  <Style TargetType="PasswordBox"><Setter Property="Padding" Value="9,8"/><Setter Property="BorderBrush" Value="#D9E3E4"/></Style>
+ </Window.Resources>
+ <Grid Background="#F5F7F8">
+  <Grid.ColumnDefinitions><ColumnDefinition Width="198"/><ColumnDefinition/></Grid.ColumnDefinitions>
+  <Border Background="#103A38" Padding="16,32,16,22">
+   <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="14,0,0,42">
+     <Border Width="38" Height="38" CornerRadius="12" Background="#88E7CA">
+      <Path Stroke="#113E39" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center" Data="M2,11 L2,17 M7,6 L7,22 M12,2 L12,26 M17,8 L17,20 M22,11 L22,16"/>
+     </Border>
+     <TextBlock Text="小西会议" FontSize="21" FontWeight="Bold" Margin="12,1,0,0" Foreground="White"/>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom">
+     <Button Name="NavConfig" Style="{StaticResource Nav}"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" FontSize="18" Text="&#xE713;" Margin="0,2,14,0"/><TextBlock Text="系统设置"/></StackPanel></Button>
+     <Border BorderThickness="0,1,0,0" BorderBrush="#345856" Margin="10,18,10,0" Padding="2,18,0,0">
+      <StackPanel><TextBlock Name="ModeLabel" Foreground="#9EE4CE" FontSize="13"/><TextBlock Foreground="#91B2AE" Text="企业版    3.0" FontSize="12" Margin="0,7,0,0"/></StackPanel>
+     </Border>
+    </StackPanel>
+    <StackPanel>
+     <Button Name="NavNew" Style="{StaticResource Nav}"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" FontSize="18" Text="&#xE720;" Margin="0,2,14,0"/><TextBlock Text="会议录音"/></StackPanel></Button>
+     <Button Name="NavList" Style="{StaticResource Nav}"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" FontSize="18" Text="&#xE8FD;" Margin="0,2,14,0"/><TextBlock Text="会议记录"/></StackPanel></Button>
+     <Button Name="Portal" Style="{StaticResource Nav}" Content="↗　网页版会议"/>
+     <TextBlock Name="SyncLabel" Margin="16,16,6,0" FontSize="12" Foreground="#99D4C8" TextWrapping="Wrap"/>
+    </StackPanel>
+   </DockPanel>
+  </Border>
+  <Grid Grid.Column="1" Margin="34,26,34,24">
+   <Grid Name="NewPage">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+    <DockPanel Margin="0,0,0,20"><TextBlock Name="Today" Style="{StaticResource Hint}" DockPanel.Dock="Right" VerticalAlignment="Center"/><TextBlock Text="会议录音" Style="{StaticResource Title}"/></DockPanel>
+    <Grid Grid.Row="1" Margin="0,0,0,18">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+     <StackPanel Margin="0,0,16,0"><TextBlock Text="会议主题" Style="{StaticResource Label}"/><TextBox Name="Subject" MaxLength="100"/></StackPanel>
+     <StackPanel Grid.Column="1"><TextBlock Text="参会人（选填）" Style="{StaticResource Label}"/><TextBox Name="Attendees" MaxLength="500"/></StackPanel>
+    </Grid>
+    <Border Grid.Row="2" Style="{StaticResource Card}" Padding="20,14">
+     <StackPanel>
+      <DockPanel>
+       <ComboBox Name="Device" Width="244" DockPanel.Dock="Right"/>
+       <StackPanel Orientation="Horizontal"><Ellipse Name="Lamp" Height="9" Width="9" Fill="#75908F" Margin="0,0,9,0"/><TextBlock Name="MicState" Text="准备就绪" VerticalAlignment="Center" FontWeight="DemiBold"/></StackPanel>
+      </DockPanel>
+      <DockPanel Margin="0,12,0,8">
+       <TextBlock Name="Clock" Text="00:00:00" FontFamily="Segoe UI Semibold" FontSize="36" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular"/>
+       <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+        <Button Name="Pause" Visibility="Collapsed" Margin="0,0,9,0" Padding="16,12" Content="暂停"/>
+        <Button Name="StartStop" Padding="21,12" FontSize="15" Style="{StaticResource Primary}">
+         <StackPanel Orientation="Horizontal"><Border Name="RecordIcon" Height="13" Width="13" Background="White" CornerRadius="7" Margin="0,0,10,0"/><TextBlock Name="RecordLabel" Text="开始录音" FontWeight="DemiBold"/></StackPanel>
+        </Button>
+       </StackPanel>
+       <Border Background="#F0F9F6" CornerRadius="10" Height="66" Margin="16,0">
+        <UniformGrid Name="Meter" Rows="1" Margin="10,0"/>
+       </Border>
+      </DockPanel>
+      <TextBlock Name="RecordHint" Style="{StaticResource Hint}" Margin="0,3,0,0"/>
+     </StackPanel>
+    </Border>
+    <CheckBox Grid.Row="3" Name="Consent" Margin="2,15,0,17" Content="已告知参会人并获得录音、转写及同步授权"/>
+    <Grid Grid.Row="4">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+     <DockPanel Margin="0,0,15,0">
+      <DockPanel DockPanel.Dock="Top" Height="30" Margin="0,0,0,7">
+       <TextBlock Text="实时转写" FontSize="16" FontWeight="DemiBold" VerticalAlignment="Center"/>
+       <TextBlock Name="LiveState" Text="本机识别" Foreground="#087C68" FontSize="12" Margin="12,0,0,0" VerticalAlignment="Center"/>
+      </DockPanel>
+      <Grid>
+       <TextBox Name="LiveText" FontSize="15" IsReadOnly="True" Style="{StaticResource Multi}"/>
+       <TextBlock Name="LivePlaceholder" Margin="16,13" Style="{StaticResource Hint}" LineHeight="24" IsHitTestVisible="False" Text="开始录音后，识别结果会逐句显示在这里。"/>
+      </Grid>
+     </DockPanel>
+     <DockPanel Grid.Column="1">
+      <DockPanel DockPanel.Dock="Top" Height="30" Margin="0,0,0,7">
+       <Button Name="Stamp" Content="＋  插入时间点" DockPanel.Dock="Right" Padding="10,5" FontSize="12" IsEnabled="False"/>
+       <TextBlock Text="随手记" FontSize="16" FontWeight="DemiBold" VerticalAlignment="Center"/>
+      </DockPanel>
+      <TextBox Name="LiveNotes" Style="{StaticResource Multi}"/>
+     </DockPanel>
+    </Grid>
+   </Grid>
+   <DockPanel Name="ListPage" Visibility="Collapsed">
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,22">
+     <Button Name="NewMeeting" Style="{StaticResource Primary}" Content="＋  新建会议" DockPanel.Dock="Right"/><Button DockPanel.Dock="Right" Name="Import" Content="导入录音" ToolTip="WAV、AAC、M4A 或 MP3" Margin="0,0,10,0"/>
+     <TextBlock Text="会议记录" Style="{StaticResource Title}"/>
+    </DockPanel>
+    <DockPanel Name="ImportInfo" DockPanel.Dock="Top" Margin="0,0,0,14" Visibility="Collapsed">
+     <Button Name="StopImport" DockPanel.Dock="Right" Padding="13,7" Content="取消导入"/>
+     <StackPanel Margin="0,0,14,0" VerticalAlignment="Center">
+      <TextBlock Name="ImportStatus" TextTrimming="CharacterEllipsis" Foreground="#087C68" Margin="0,0,0,6"/>
+      <ProgressBar Name="ImportProgress" Height="5" BorderThickness="0" Foreground="#087C68" Background="#DAEBE6"/>
+     </StackPanel>
+    </DockPanel>
+    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Label}" Text="搜索主题、参会人、转写稿或纪要"/>
+    <TextBox DockPanel.Dock="Top" Name="Search" Margin="0,0,0,15"/>
+    <TextBlock DockPanel.Dock="Top" Name="ListCount" Style="{StaticResource Hint}" Margin="0,0,0,12"/>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Name="Rows"/></ScrollViewer>
+   </DockPanel>
+   <DockPanel Name="DetailPage" Visibility="Collapsed">
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+     <Button Name="Remove" Content="删除" DockPanel.Dock="Right" Foreground="#B74237" Background="#FBECE9" Margin="8,0,0,0"/>
+     <Button Name="Export" Content="导出文本" DockPanel.Dock="Right" Margin="8,0,0,0"/>
+     <Button Name="ExportAudio" Content="导出录音" DockPanel.Dock="Right"/>
+     <Button Name="Back" Content="‹   会议记录" Background="Transparent" HorizontalAlignment="Left" Padding="0,8" FontSize="18"/>
+    </DockPanel>
+    <Grid DockPanel.Dock="Top">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+     <StackPanel Margin="0,0,14,0"><TextBlock Text="会议主题" Style="{StaticResource Label}"/><TextBox Name="DTitle" MaxLength="100"/></StackPanel>
+     <StackPanel Grid.Column="1"><TextBlock Text="参会人" Style="{StaticResource Label}"/><TextBox Name="DPeople" MaxLength="500"/></StackPanel>
+    </Grid>
+    <TextBlock DockPanel.Dock="Top" Name="Meta" Style="{StaticResource Hint}" Margin="1,10,0,15"/>
+    <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="14">
+     <DockPanel>
+      <Button Name="Play" Content="播放" Style="{StaticResource Primary}"/>
+      <Button Name="Retry" Content="本地转写" DockPanel.Dock="Right" Margin="15,0,0,0"/>
+      <TextBlock Name="Position" Text="00:00:00" VerticalAlignment="Center" DockPanel.Dock="Right"/>
+      <Slider Name="Seek" VerticalAlignment="Center" Margin="14,0" IsMoveToPointEnabled="True"/>
+     </DockPanel>
+    </Border>
+    <DockPanel DockPanel.Dock="Top" Margin="0,19,0,10">
+     <Button Name="Generate" DockPanel.Dock="Right" Content="生成纪要" Style="{StaticResource Primary}"/>
+     <StackPanel Orientation="Horizontal">
+      <Button Name="Tab0" Content="转写稿" Margin="0,0,6,0"/><Button Name="Tab1" Content="会议纪要" Margin="0,0,6,0"/><Button Name="Tab2" Content="随手记"/>
+     </StackPanel>
+    </DockPanel>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+     <Button Name="Resolve" DockPanel.Dock="Right" Visibility="Collapsed" Margin="6,0" Content="处理冲突"/><Button Name="Save" Content="保存修改" DockPanel.Dock="Right"/>
+     <TextBlock Name="Status" TextTrimming="CharacterEllipsis" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+    </DockPanel>
+    <Grid>
+     <TextBox Name="Text0" Style="{StaticResource Multi}"/><TextBox Name="Text1" Style="{StaticResource Multi}"/><TextBox Name="Text2" Style="{StaticResource Multi}"/>
+     <TextBlock Name="Placeholder" Margin="17,16" Style="{StaticResource Hint}" IsHitTestVisible="False"/>
+    </Grid>
+   </DockPanel>
+   <ScrollViewer Name="ConfigPage" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+    <StackPanel Margin="0,0,14,0">
+     <TextBlock Style="{StaticResource Title}" Text="系统设置" Margin="0,0,0,18"/>
+     <Border Style="{StaticResource Card}" Padding="24">
+      <StackPanel><TextBlock Name="Account" FontSize="19" FontWeight="Bold"/>
+       <TextBlock Name="Connection" TextWrapping="Wrap" Margin="0,9,0,14"/>
+       <WrapPanel><Button Name="RetrySync" Content="立即同步"/><Button Name="Migrate" Margin="8,0" Content="迁移旧版会议"/><Button Name="ChangePass" Content="修改密码"/><Button Name="Logout" Margin="8,0" Content="退出登录"/></WrapPanel>
+      </StackPanel></Border>
+     <Border Style="{StaticResource Card}" Padding="24" Margin="0,16,0,0">
+      <StackPanel>
+       <TextBlock Text="录音来源" Style="{StaticResource Label}"/>
+       <ComboBox Name="SourceMode"><ComboBoxItem Content="仅麦克风"/><ComboBoxItem Content="仅系统声音"/><ComboBoxItem Content="麦克风 + 系统声音"/></ComboBox>
+       <TextBlock Text="语音转写" Style="{StaticResource Label}" Margin="0,18,0,6"/>
+       <ComboBox Name="AsrMode"><ComboBoxItem Content="本地实时识别（默认）"/><ComboBoxItem Content="云端转写 · 完成录音后分段发送音频"/></ComboBox>
+       <TextBlock Text="新会议纪要模板" Style="{StaticResource Label}" Margin="0,18,0,6"/>
+       <ComboBox Name="Category"/>
+       <CheckBox Name="PrivateMode" Margin="0,18,0,0" Content="新会议设为保密（同步至企业服务器，仅本人可读，禁用外部模型）"/>
+       <CheckBox Name="Archive" Margin="0,16,0,0" Content="归档新会议录音至企业服务器"/>
+       <TextBlock Name="PolicyInfo" TextWrapping="Wrap" Style="{StaticResource Hint}" Margin="0,16,0,0"/>
+       <TextBlock Text="选项自动生效。录音以 WAV 保存在本机，请保护好 Windows 账户。" TextWrapping="Wrap" Style="{StaticResource Hint}" Margin="0,10,0,0"/>
+      </StackPanel>
+     </Border>
+    </StackPanel>
+   </ScrollViewer>
+  </Grid>
+ </Grid>
+</Window>

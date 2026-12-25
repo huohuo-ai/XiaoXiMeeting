@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小西会议 · 企业会议中心</title><link rel="stylesheet" href="/site.css"><script defer src="/vue.js"></script><script defer src="/app.js"></script></head>
+<body><div id="app" v-cloak>
+<svg style="display:none"><symbol id="mark" viewBox="0 0 32 32"><path d="M4 14v4m6-10v16M16 4v24M22 8v16m6-10v4" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></symbol></svg>
+<div v-if="toast" role="alert" class="toast">{{toast}}</div>
+<div v-if="!user||user.reset||page=='password'" class="login">
+<form class="box" @submit.prevent="auth"><div class="brand"><svg><use href="#mark"/></svg> 小西会议</div>
+<h1>{{user?'设置新密码':'登录会议中心'}}</h1>
+<p>{{user?'请使用至少 10 个字符，修改后其他设备需重新登录。':'使用公司分配的账号，查看会议和纪要。'}}</p>
+<label v-if="!user">用户名<input required autocomplete="username" v-model.trim="login"></label>
+<label>{{user?'原密码':'密码'}}<input required type="password" v-model="pass" autocomplete="current-password"></label>
+<label v-if="user">新密码<input required minlength="10" type="password" v-model="newpass" autocomplete="new-password"></label>
+<button class="primary" :disabled="busy">{{user?'更新密码':'登录'}}</button> <button type="button" v-if="user" @click="user.reset?logout():go('list')">返回</button></form></div>
+<template v-else>
+<aside><div class="brand"><svg><use href="#mark"/></svg> 小西会议</div>
+<nav><button v-for="item in menu" @click="go(item[0])" :class="{on:page==item[0]||page=='detail'&&item[0]=='list'}"><svg viewBox="0 0 24 24"><path :d="item[2]"/></svg>{{item[1]}}</button></nav>
+<footer><strong>{{user.name}}</strong><small>{{user.dept||'企业会议中心'}} · {{roles[user.role]}}</small>
+<button @click="go('password')">修改密码</button><button @click="logout">退出</button></footer></aside>
+<main><header><div><small>企业工作区　/　{{today}}</small><h1>{{page=='detail'?'会议详情':menu.find(x=>x[0]==page)?.[1]}}</h1></div>
+<button @click="reload">刷新</button></header>
+<div v-if="page=='stats'||page=='list'">
+<form class="box filter" @submit.prevent="search">
+<template v-if="page=='list'">
+<input placeholder="搜索主题、原文、纪要" v-model="filter.q"><input placeholder="发起人账号或姓名" v-model="filter.who">
+<select v-model="filter.state"><option value="">全部状态</option><option value="ready">已生成</option><option value="empty">待转写</option><option value="pending">待生成</option></select>
+<select v-model="filter.mode"><option value="">全部转写方式</option><option value="local">本地转写</option><option value="cloud">云端转写</option></select>
+<input placeholder="用户组" v-model="filter.group"><select v-model="filter.category"><option value="">所有类型</option><option v-for="t in templates">{{t.name}}</option></select>
+</template>
+<input placeholder="部门" v-model="filter.dept"><input aria-label="开始日期" type="date" v-model="filter.from"><span>至</span><input aria-label="结束日期" type="date" v-model="filter.to">
+<button class="primary">查询</button><button type="button" @click="reset">重置</button></form>
+<section class="box" v-if="page=='list'"><div class="row"><h2>会议记录</h2><small>共 {{total}} 场</small></div>
+<div class="scroll"><table><thead><tr><th>主题 / 时间</th><th>发起人</th><th>时长</th><th>录音</th><th>转写</th><th>纪要</th></tr></thead>
+<tbody><tr class="click" v-for="m in rows" @click="open(m.id)"><td><b>{{m.title}}</b><small>{{date(m.started)}}　{{m.private?'保密':m.category}}</small></td><td>{{m.name}}<small>{{m.dept}}</small></td><td>{{duration(m.seconds)}}</td><td>{{size(m.bytes)}}</td><td>{{m.mode=='cloud'?'云端':'本地'}}</td><td><span :class="{muted:!m.ready}" class="badge">{{m.ready?'已生成':m.transcribed?'待生成':'待转写'}}</span></td></tr></tbody></table></div>
+<p v-if="!total" class="empty">没有符合条件的会议。桌面端结束录音后，文字会自动同步到这里。</p>
+<div class="row end"><button :disabled="filter.page<=1" @click="turn(-1)">上一页</button>{{filter.page}} / {{Math.max(1,Math.ceil(total/15))}}<button :disabled="filter.page*15>=total" @click="turn(1)">下一页</button></div></section>
+<template v-else>
+<div class="cards"><section class="box" v-for="s in metrics"><small>{{s[0]}}</small><strong>{{s[1]}}</strong></section></div>
+<section class="box"><div class="row"><h2>部门会议时长</h2><button class="primary" :disabled="!stats.length||busy" @click="generate('report')">生成效率报告</button></div>
+<p>按发起人当前部门统计。保密会议只计入汇总，内容分析仅使用您有权查阅且已有分析的普通会议，最多取最近 100 场。</p>
+<div v-for="d in stats" class="chart"><b>{{d.dept||'未分部门'}}</b><div><i :style="{width:100*d.seconds/Math.max(1,stats[0].seconds)+'%'}"></i></div><span>{{d.n}} 场 · {{(d.seconds/3600).toFixed(1)}} h</span></div>
+<p v-if="!stats.length">暂无会议</p></section>
+<section class="box"><h2>会议效率报告</h2><p>报告涵盖会议时长、议题聚焦度、重复讨论、决议和改进建议。可在「生成记录」查看历史结果。</p><pre>{{result}}</pre></section>
+</template></div>
+<section class="box" v-if="page=='detail'">
+<button @click="go('list')">‹ 返回列表</button><h1>{{m.title}}</h1><p>{{date(m.started)}}　{{m.name}} / {{m.dept}}　{{duration(m.seconds)}}　{{size(m.bytes)}}　{{m.mode=='local'?'本地':'云端'}}转写　{{m.category}}　{{m.private?'保密':''}}</p>
+<p>参会人　{{m.people||'未填写'}}</p>
+<audio v-if="m.archived" controls preload="none" :src="'/api/v1/audio/'+m.id" ref="audio"></audio>
+<div class="row"><button v-if="!m.private&&canGen" class="primary" :disabled="busy" @click="generate('minutes')">{{m.summary?'重新生成纪要':'生成纪要'}}</button>
+<button v-if="!m.private&&canGen" :disabled="busy" @click="generate('analysis')">分析会议</button><button @click="exportText">导出文本</button><button @click="print">打印 / PDF</button>
+<button v-if="!m.private&&user.id==m.owner" @click="share">内部共享</button></div>
+<div class="tabs"><button v-for="t in tabs" :class="{chosen:tab==t[0]}" @click="tab=t[0]">{{t[1]}}</button></div>
+<p v-if="!m[tab]" class="empty">暂无{{tabs.find(x=>x[0]==tab)[1]}}</p>
+<template v-else-if="tab=='transcript'&&m.archived"><p v-for="line in m[tab].split('\n')" class="click" @click="seek(line)">{{line}}</p></template>
+<pre v-else>{{m[tab]}}</pre></section>
+<template v-if="page=='users'">
+<section class="box"><div class="row"><h2>账号与权限</h2><button class="primary" @click="edit({role:'member',active:true})">新增用户</button>
+<input v-model="uq" placeholder="搜索部门、用户或分组"></div>
+<div class="scroll"><table><tr><th>用户</th><th>部门 / 用户组</th><th>角色</th><th>状态</th><th>操作</th></tr>
+<tr v-for="v in users.filter(x=>[x.login,x.name,x.dept,x.groups].join(' ').includes(uq))"><td>{{v.name}}<small>{{v.login}}</small></td><td>{{v.dept}}<small>{{v.groups}}</small></td><td>{{roles[v.role]}}</td><td>{{v.active?'正常':'已停用'}}</td>
+<td><button @click="edit(v)">编辑</button> <button v-if="v.id!=user.id" @click="changeUser(v,'revoke')">强退</button> <button v-if="v.id!=user.id" @click="changeUser(v,'deleteUser')">删除</button></td></tr></table></div></section>
+<div class="overlay" v-if="entry"><form class="box" @submit.prevent="saveUser">
+<h2>{{entry.id?'编辑用户':'新增用户'}}</h2><div class="grid"><label>账号<input required :disabled="!!entry.id" v-model="entry.login"></label><label>姓名<input required v-model="entry.name"></label>
+<label>部门<input v-model="entry.dept"></label><label>用户组（逗号分隔）<input v-model="entry.groups"></label>
+<label>角色<select v-model="entry.role"><option v-for="(n,k) in roles" :value="k">{{n}}</option></select></label>
+<label>{{entry.id?'重置密码（可留空）':'初始密码'}}<input type="password" autocomplete="new-password" minlength="10" :required="!entry.id" v-model="entry.password"></label></div>
+<label><input type="checkbox" v-model="entry.active"> 启用账号</label><label><input type="checkbox" v-model="entry.cloud"> 允许使用云端转写</label>
+<label><input type="checkbox" v-model="entry.reader"> 授权查看全公司普通会议原文及录音</label>
+<p>分析员和管理员可查看全公司汇总并生成报告。原文权限单独授予。</p>
+<button class="primary">确认</button> <button type="button" @click="entry=null">取消</button></form></div></template>
+<template v-if="page=='config'">
+<section class="box"><h2>模型接入</h2><p>使用兼容接口。更改地址需重新填写密钥。分析模型留空时沿用纪要模型。测试会发送简短文本或一秒静音。</p>
+<div class="tabs"><button v-for="(v,k) in purposes" :class="{chosen:kind==k}" @click="choose(k)">{{v}}</button></div>
+<form @submit.prevent="modelOp('model')">
+<label>接口地址<input type="url" required v-model.trim="model.url" placeholder="https://relay.example.com/v1" @input="model.key=''"></label>
+<div class="grid"><label>模型 ID<input required v-model.trim="model.model"></label>
+<label>API Key<input type="password" autocomplete="new-password" v-model="model.key" :placeholder="model.saved?'已加密保存，留空沿用':'请输入密钥'"></label></div>
+<button class="primary" :disabled="busy">保存模型</button> <button type="button" :disabled="busy" @click="modelOp('probe')">测试连接</button></form></section>
+<section class="box"><h2>企业策略</h2><label>录音归档<select v-model="policy.audio"><option value="text">只同步文字与元数据</option><option value="optional">员工选择是否归档</option><option value="all">所有新录音归档</option></select></label>
+<label><input type="checkbox" v-model="policy.offline"> 允许已登录员工离线录音，最长 24 小时</label>
+<label><input type="checkbox" v-model="policy.auto"> 同步后自动为普通会议生成纪要</label>
+<label><input type="checkbox" v-model="policy.ai"> 自动将普通会议的文字发给分析模型（包括未生成纪要的会议）</label>
+<button class="primary" @click="saveConfig('policy',policy)">更新策略</button></section>
+<section class="box"><h2>纪要模板</h2><div class="row"><button v-for="t in settings.templates" @click="tpl={...t}">{{t.name}}</button></div>
+<label>模板名称（同名更新）<input v-model="tpl.name"></label><label>整理要求<textarea rows="4" v-model="tpl.prompt"></textarea></label><button class="primary" @click="saveConfig('template',tpl)">保存模板</button></section>
+</template>
+<section v-if="page=='jobs'" class="box"><h2>最近 50 次生成</h2><p>等待期间可以关闭页面。点击记录查看结果。</p><div v-for="j in jobs" class="line click" @click="viewJob(j)"><span>{{date(j.created)}}</span><b>{{purposes[j.kind]||'效率报告'}}</b><span>{{states[j.state]}} {{j.err}}</span></div><pre>{{result}}</pre></section>
+<section v-if="page=='audit'" class="box"><h2>最近 300 条操作</h2><div v-for="r in logs" class="line"><span>{{date(r.at)}}</span><b>{{r.actor}}　{{r.action}}</b><small>{{r.target}}</small></div></section>
+</main></template></div></body></html>

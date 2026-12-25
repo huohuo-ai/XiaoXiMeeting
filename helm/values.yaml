@@ -1,0 +1,30 @@
+image: registry.example.com/xi/meeting:3.0.0
+imagePullSecret: ""
+host: huiyi.xiya3333.com
+ingress:
+  enabled: true
+  className: nginx
+  tlsSecret: xiaoxi-tls
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "1400m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "1800"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "1800"
+    nginx.ingress.kubernetes.io/proxy-request-buffering: "off"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+secretName: xiaoxi-secrets
+# Exact hostnames separated by commas. Empty denies model calls.
+modelHosts: ""
+apiReplicas: 1
+workerReplicas: 1
+audio:
+  storageClass: ""
+  accessMode: ReadWriteOnce
+  size: 50Gi
+database:
+  bundled: true
+  image: postgres:16-bookworm
+  storageClass: ""
+  size: 30Gi
+resources:
+  requests: {cpu: 100m, memory: 256Mi}
+  limits: {cpu: "2", memory: 1Gi}

@@ -1,0 +1,122 @@
+{{- if and (gt (int .Values.apiReplicas) 1) (ne .Values.audio.accessMode "ReadWriteMany") }}{{ fail "Multiple API replicas require ReadWriteMany for audio" }}{{ end }}
+{{- range $role := list "api" "worker" }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $.Release.Name }}-{{ $role }}
+spec:
+  replicas: {{ if eq $role "api" }}{{ $.Values.apiReplicas }}{{ else }}{{ $.Values.workerReplicas }}{{ end }}
+  strategy:
+    type: {{ if and (eq $role "api") (eq $.Values.audio.accessMode "ReadWriteOnce") }}Recreate{{ else }}RollingUpdate{{ end }}
+  selector:
+    matchLabels: {app: {{ $.Release.Name }}-{{ $role }}}
+  template:
+    metadata:
+      labels: {app: {{ $.Release.Name }}-{{ $role }}}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1654
+        fsGroup: 1654
+        seccompProfile: {type: RuntimeDefault}
+      {{- if $.Values.imagePullSecret }}
+      imagePullSecrets: [{name: {{ $.Values.imagePullSecret }}}]
+      {{- end }}
+      containers:
+        - name: {{ $role }}
+          image: {{ $.Values.image | quote }}
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - {name: http, containerPort: 8080}
+          env:
+            - name: XX_ROLE
+              value: {{ $role }}
+            - name: XX_HOSTS
+              value: {{ $.Values.modelHosts | quote }}
+            - name: TZ
+              value: Asia/Shanghai
+            {{- range $key := list "XX_DB" "XX_KEY" "XX_ADMIN" }}
+            - name: {{ $key }}
+              valueFrom:
+                secretKeyRef: {name: {{ $.Values.secretName }}, key: {{ $key }}}
+            {{- end }}
+          startupProbe:
+            httpGet: {path: /ready, port: http}
+            failureThreshold: 40
+            periodSeconds: 5
+          readinessProbe:
+            httpGet: {path: /ready, port: http}
+            timeoutSeconds: 4
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            timeoutSeconds: 4
+          resources:
+            {{- toYaml $.Values.resources | nindent 12 }}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: temp, mountPath: /tmp}
+      volumes:
+        - name: data
+          {{- if eq $role "api" }}
+          persistentVolumeClaim: {claimName: {{ $.Release.Name }}-audio}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        - name: temp
+          emptyDir: {}
+{{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-api
+spec:
+  selector: {app: {{ .Release.Name }}-api}
+  ports:
+    - {name: http, port: 80, targetPort: http}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Release.Name }}-audio
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  accessModes: [{{ .Values.audio.accessMode }}]
+  {{- if .Values.audio.storageClass }}
+  storageClassName: {{ .Values.audio.storageClass | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.audio.size }}
+{{- if .Values.ingress.enabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Release.Name }}
+  annotations:
+    {{- toYaml .Values.ingress.annotations | nindent 4 }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  tls:
+    - hosts: [{{ .Values.host | quote }}]
+      secretName: {{ .Values.ingress.tlsSecret }}
+  rules:
+    - host: {{ .Values.host | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Release.Name }}-api
+                port: {number: 80}
+{{- end }}
